@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>デスク引き出し管理</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Shippori+Mincho:wght@400;500;700&display=swap');
+:root{
+  --bg:#f0ead8;--du-dark:#7a5030;--df:#e8d4a8;--db:#c0a060;
+  --hc:#6b4c28;--hs:#c8a870;--pbg:#faf7f2;--pbd:#d4c4a0;
+  --tp:#2a2018;--ts:#6b5840;--th:#a0906a;--ac:#8b5e2a;--alt:#f0e0c0;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);min-height:100vh;color:var(--tp);}
+
+/* HEADER */
+header{background:var(--hc);color:#f5ead5;padding:13px 28px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 10px rgba(0,0,0,.3);position:sticky;top:0;z-index:50;}
+header h1{font-family:'Shippori Mincho',serif;font-size:19px;font-weight:700;letter-spacing:.12em;}
+.hd-sub{font-size:10px;color:#c8a870;margin-top:2px;letter-spacing:.08em;}
+.hd-btns{display:flex;gap:8px;}
+.btn{padding:7px 15px;border:1.5px solid #c8a870;background:transparent;color:#f0e0c0;border-radius:5px;font-family:'Noto Sans JP',sans-serif;font-size:12px;cursor:pointer;letter-spacing:.04em;display:flex;align-items:center;gap:5px;transition:background .15s;white-space:nowrap;}
+.btn:hover{background:rgba(200,168,112,.22);}
+.btn.pri{background:#c8a870;color:#2a1808;border-color:#c8a870;}
+.btn.pri:hover{background:#d8b880;}
+.btn.red{border-color:#c07060;color:#c07060;}
+.btn.red:hover{background:rgba(192,112,96,.15);}
+.btn.sm{padding:5px 11px;font-size:11px;}
+
+/* MAIN */
+main{padding:28px 32px 60px;display:flex;flex-direction:column;gap:28px;}
+
+/* DESK CARD */
+.desk-card{background:#ede4ce;border:1.5px solid #c8b080;border-radius:10px;box-shadow:0 3px 14px rgba(0,0,0,.14);overflow:hidden;}
+.desk-card-header{background:var(--hc);padding:10px 18px;display:flex;align-items:center;gap:10px;}
+.desk-num{font-size:10px;color:#c8a870;letter-spacing:.1em;white-space:nowrap;}
+.desk-name-input{font-family:'Shippori Mincho',serif;font-size:15px;font-weight:700;color:#f5ead5;background:none;border:none;outline:none;border-bottom:1px dashed rgba(200,168,112,.4);padding-bottom:1px;flex:1;min-width:0;letter-spacing:.06em;}
+.desk-name-input::placeholder{color:rgba(200,168,112,.4);}
+.desk-body{padding:16px 20px;display:flex;gap:0;align-items:flex-start;justify-content:center;}
+
+/* SIDE DRAWER UNIT */
+.du{width:172px;flex-shrink:0;background:var(--du-dark);border-radius:6px;padding:10px 8px;display:flex;flex-direction:column;box-shadow:3px 3px 10px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.1);}
+.du.dl{border-radius:6px 0 0 6px;}
+.du.dr{border-radius:0 6px 6px 0;}
+.du-lbl{text-align:center;font-size:10px;color:#c8a870;letter-spacing:.1em;font-weight:500;margin-bottom:6px;}
+.du-drawers{display:flex;flex-direction:column;gap:6px;flex:1;}
+.du-controls{display:flex;gap:4px;margin-top:8px;justify-content:center;}
+.du-ctrl-btn{flex:1;padding:5px 0;background:rgba(200,168,112,.15);border:1px solid rgba(200,168,112,.4);color:#c8a870;border-radius:4px;font-size:13px;line-height:1;cursor:pointer;transition:background .15s;font-family:'Noto Sans JP',sans-serif;}
+.du-ctrl-btn:hover{background:rgba(200,168,112,.32);}
+.du-ctrl-btn:disabled{opacity:.3;cursor:default;}
+.du-ctrl-label{font-size:9px;color:rgba(200,168,112,.7);text-align:center;letter-spacing:.08em;margin-top:4px;}
+
+/* SIDE DRAWER */
+.drawer{background:var(--df);border:1.5px solid var(--db);border-radius:4px;padding:8px 10px 7px;cursor:pointer;transition:transform .15s,background .15s,box-shadow .15s;position:relative;box-shadow:0 2px 5px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.4);min-height:84px;display:flex;flex-direction:column;}
+.drawer:hover{transform:translateX(4px);background:#f2e4c0;box-shadow:-2px 2px 8px rgba(0,0,0,.22);}
+.drawer.active{background:#fff8ec;border-color:var(--ac);transform:translateX(6px);}
+.d-handle{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:7px;height:26px;background:linear-gradient(90deg,var(--hc) 0%,var(--hs) 45%,var(--hc) 100%);border-radius:4px;box-shadow:1px 1px 3px rgba(0,0,0,.3);}
+.d-stage{font-size:9px;color:var(--th);letter-spacing:.05em;margin-bottom:3px;}
+.d-name{font-size:11px;font-weight:500;color:var(--ts);padding-right:20px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.d-tags{display:flex;flex-wrap:wrap;gap:3px;flex:1;padding-right:16px;}
+.d-tag{font-size:9px;padding:1px 5px;border-radius:3px;color:#fff;font-weight:500;white-space:nowrap;max-width:88px;overflow:hidden;text-overflow:ellipsis;}
+.d-empty{font-size:9px;color:var(--th);font-style:italic;flex:1;display:flex;align-items:center;}
+.d-count{font-size:9px;color:var(--th);margin-top:3px;padding-right:16px;}
+
+/* DESK SURFACE */
+.desk-surf{flex:1;min-width:160px;max-width:260px;background:linear-gradient(150deg,#d4b07a 0%,#c09060 50%,#b07848 100%);position:relative;display:flex;flex-direction:column;align-items:stretch;padding:24px 8px 10px;box-shadow:inset 2px 0 8px rgba(0,0,0,.12),inset -2px 0 8px rgba(0,0,0,.12);gap:8px;justify-content:center;}
+.surf-grain{position:absolute;inset:0;pointer-events:none;background-image:repeating-linear-gradient(87deg,transparent,transparent 24px,rgba(160,120,64,.06) 24px,rgba(160,120,64,.06) 25px);}
+.surf-lbl{font-size:10px;color:rgba(42,24,8,.35);letter-spacing:.2em;position:absolute;top:8px;left:50%;transform:translateX(-50%);font-family:'Shippori Mincho',serif;white-space:nowrap;}
+
+/* CENTER SLOT WRAPPER */
+.center-slots{display:flex;flex-direction:column;gap:8px;width:100%;position:relative;z-index:1;}
+.center-slot{background:rgba(255,255,255,.08);border-radius:6px;padding:6px;position:relative;}
+.center-slot-header{display:flex;align-items:center;gap:4px;margin-bottom:5px;flex-wrap:wrap;}
+.cs-type-btn{padding:2px 7px;border:1px solid rgba(42,24,8,.25);background:rgba(42,24,8,.1);color:rgba(42,24,8,.5);border-radius:3px;font-size:9px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;letter-spacing:.04em;transition:background .13s,color .13s;white-space:nowrap;}
+.cs-type-btn:hover{background:rgba(42,24,8,.2);}
+.cs-type-btn.active{background:var(--hc);color:#f5ead5;border-color:var(--hc);}
+.cs-remove-btn{margin-left:auto;background:none;border:none;color:rgba(42,24,8,.3);font-size:13px;cursor:pointer;line-height:1;padding:2px 3px;border-radius:3px;transition:color .13s,background .13s;}
+.cs-remove-btn:hover{color:#7a3020;background:rgba(122,48,32,.1);}
+.center-add-btn{width:100%;padding:5px 0;background:rgba(42,24,8,.07);border:1px dashed rgba(42,24,8,.22);color:rgba(42,24,8,.45);border-radius:4px;font-size:9px;font-family:'Noto Sans JP',sans-serif;cursor:pointer;letter-spacing:.08em;transition:background .13s;}
+.center-add-btn:hover{background:rgba(42,24,8,.14);}
+
+/* CENTER DRAWER (module type=drawer) */
+.center-drawer{background:var(--df);border:1.5px solid var(--db);border-radius:4px;padding:7px 10px 18px;cursor:pointer;transition:transform .15s,background .15s;position:relative;box-shadow:0 2px 6px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.45);min-height:50px;display:flex;flex-direction:column;width:100%;}
+.center-drawer:hover{transform:translateY(2px);background:#f2e4c0;}
+.center-drawer.active{background:#fff8ec;border-color:var(--ac);transform:translateY(3px);}
+.c-handle{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:36px;height:6px;background:linear-gradient(180deg,var(--hc) 0%,var(--hs) 50%,var(--hc) 100%);border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.3);}
+.cd-name{font-size:10px;font-weight:500;color:var(--ts);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cd-tags{display:flex;flex-wrap:wrap;gap:3px;flex:1;}
+.cd-empty{font-size:9px;color:var(--th);font-style:italic;display:flex;align-items:center;}
+.cd-count{font-size:9px;color:var(--th);margin-top:2px;}
+
+/* MEMO MODULE */
+.surf-memo-wrap{background:#fefaed;border:1px solid #d0c090;border-radius:2px;padding:7px 9px;position:relative;}
+.surf-memo-title{font-weight:700;font-size:9px;letter-spacing:.08em;color:#8b5e2a;margin-bottom:3px;display:flex;align-items:center;justify-content:space-between;}
+.surf-memo-edit-hint{font-size:8px;color:#c0a060;font-weight:400;}
+.surf-memo-body{font-size:10px;color:#5a4820;line-height:1.7;min-height:30px;outline:none;white-space:pre-wrap;word-break:break-all;cursor:text;}
+.surf-memo-body:empty::before{content:'クリックして入力…';color:#c0a870;}
+.surf-memo-body:focus{outline:1px solid rgba(139,94,42,.3);border-radius:1px;}
+
+/* CHECKLIST MODULE */
+.surf-checklist{background:rgba(255,255,255,.45);border:1px solid rgba(42,24,8,.15);border-radius:4px;padding:7px 9px;}
+.cl-title-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;}
+.cl-title{font-size:9px;font-weight:700;color:rgba(42,24,8,.5);letter-spacing:.1em;}
+.cl-clear-btn{font-size:8px;color:rgba(42,24,8,.3);background:none;border:none;cursor:pointer;padding:0;}
+.cl-clear-btn:hover{color:#7a3020;}
+.cl-items{display:flex;flex-direction:column;gap:2px;max-height:100px;overflow-y:auto;}
+.cl-item{display:flex;align-items:center;gap:5px;font-size:10px;color:#3a2810;padding:1px 0;}
+.cl-item input[type=checkbox]{width:12px;height:12px;accent-color:var(--hc);cursor:pointer;flex-shrink:0;}
+.cl-item-text{flex:1;line-height:1.4;}
+.cl-item-text.done{text-decoration:line-through;color:#a0906a;}
+.cl-item-del{font-size:11px;color:#c0a080;background:none;border:none;cursor:pointer;padding:0 2px;opacity:0;transition:opacity .13s;}
+.cl-item:hover .cl-item-del{opacity:1;}
+.cl-add-row{display:flex;gap:4px;margin-top:5px;}
+.cl-add-in{flex:1;font-size:10px;font-family:'Noto Sans JP',sans-serif;border:1px solid rgba(42,24,8,.2);border-radius:3px;padding:2px 5px;background:rgba(255,255,255,.8);outline:none;color:#2a2018;}
+.cl-add-in:focus{border-color:var(--hc);}
+.cl-add-btn{font-size:9px;padding:2px 6px;background:var(--hc);color:#f5ead5;border:none;border-radius:3px;cursor:pointer;}
+
+/* ADD DESK */
+.add-desk-btn{border:2px dashed #c0a870;background:transparent;color:#8b6830;border-radius:10px;padding:18px;width:100%;font-family:'Noto Sans JP',sans-serif;font-size:13px;cursor:pointer;letter-spacing:.06em;transition:background .15s,border-color .15s;}
+.add-desk-btn:hover{background:rgba(192,168,112,.12);border-color:#a88040;}
+
+/* EDIT MODAL */
+.modal-wrap{display:none;position:fixed;inset:0;background:rgba(42,24,8,.55);z-index:200;align-items:center;justify-content:center;}
+.modal-wrap.open{display:flex;}
+.modal{background:var(--pbg);border-radius:10px;width:380px;max-width:95vw;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 8px 40px rgba(0,0,0,.3);}
+.modal-hd{background:var(--hc);padding:13px 18px;border-radius:10px 10px 0 0;display:flex;align-items:center;justify-content:space-between;}
+.modal-hd-left{display:flex;flex-direction:column;gap:2px;}
+.modal-hd-id{font-size:10px;color:#c8a870;letter-spacing:.1em;}
+.modal-hd-name-in{font-family:'Shippori Mincho',serif;font-size:15px;font-weight:700;color:#f5ead5;background:none;border:none;outline:none;border-bottom:1px dashed rgba(200,168,112,.4);padding-bottom:1px;width:220px;letter-spacing:.05em;}
+.modal-hd-name-in::placeholder{color:rgba(200,168,112,.4);}
+.modal-close{background:none;border:none;color:#c8a870;font-size:18px;cursor:pointer;line-height:1;padding:2px;transition:color .15s;}
+.modal-close:hover{color:#f0e0c0;}
+.modal-body{flex:1;overflow-y:auto;padding:16px;}
+.item-list{display:flex;flex-direction:column;gap:7px;margin-bottom:14px;}
+.item-card{background:#fff;border:1px solid var(--pbd);border-radius:6px;padding:9px 11px;display:flex;align-items:flex-start;gap:9px;transition:opacity .15s,box-shadow .15s;}
+.item-card.dragging{opacity:.4;}
+.item-card.drag-over{box-shadow:0 -3px 0 0 var(--ac);}
+.item-card.drag-over-bottom{box-shadow:0 3px 0 0 var(--ac);}
+.i-drag{display:flex;align-items:center;color:#c8b890;cursor:grab;font-size:16px;padding:2px 4px;flex-shrink:0;user-select:none;line-height:1;}
+.i-drag:active{cursor:grabbing;}
+.i-bar{width:4px;border-radius:2px;align-self:stretch;flex-shrink:0;}
+.i-info{flex:1;min-width:0;}
+.i-name{font-size:13px;font-weight:500;color:var(--tp);margin-bottom:2px;}
+.i-qty{font-size:11px;color:var(--ts);background:var(--alt);padding:1px 7px;border-radius:10px;display:inline-block;margin-bottom:2px;}
+.i-memo{font-size:11px;color:var(--th);line-height:1.5;}
+.i-del{background:none;border:none;color:#c09080;cursor:pointer;font-size:14px;padding:4px 6px;transition:color .15s,background .15s;flex-shrink:0;border-radius:4px;}
+.i-del:hover{color:#7a3020;background:#fde8e8;}
+.i-edit-btn{background:none;border:none;color:#a09070;cursor:pointer;font-size:13px;padding:4px 6px;transition:color .15s,background .15s;flex-shrink:0;border-radius:4px;}
+.i-edit-btn:hover{color:var(--ac);background:var(--alt);}
+.i-actions{display:flex;gap:2px;flex-shrink:0;align-items:flex-start;}
+.no-items{text-align:center;color:var(--th);font-size:12px;padding:18px 0;letter-spacing:.05em;}
+
+/* INLINE DELETE CONFIRM */
+.del-confirm{background:#fff0f0;border:1px solid #e0b0a0;border-radius:5px;padding:8px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;}
+.del-confirm span{font-size:12px;color:#7a3020;}
+.del-confirm-btns{display:flex;gap:6px;}
+.btn-del-ok{padding:4px 12px;background:#b02820;color:#fff;border:none;border-radius:4px;font-size:12px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;}
+.btn-del-ok:hover{background:#8a2010;}
+.btn-del-cancel{padding:4px 10px;background:#e8e0d0;color:var(--ts);border:none;border-radius:4px;font-size:12px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;}
+.btn-del-cancel:hover{background:#d0c8b8;}
+
+/* INLINE EDIT FORM */
+.item-edit-form{background:#f8f4ec;border:1px solid var(--pbd);border-radius:5px;padding:10px 11px;margin-top:8px;display:flex;flex-direction:column;gap:7px;}
+.ie-row{display:flex;gap:7px;}
+.ie-field{display:flex;flex-direction:column;gap:2px;flex:1;}
+.ie-field label{font-size:10px;color:var(--th);letter-spacing:.04em;}
+.ie-in{font-family:'Noto Sans JP',sans-serif;font-size:12px;border:1px solid var(--pbd);border-radius:4px;padding:4px 7px;background:#fff;color:var(--tp);outline:none;width:100%;transition:border-color .15s;}
+.ie-in:focus{border-color:var(--ac);}
+textarea.ie-in{resize:none;height:42px;line-height:1.5;}
+.ie-pri-sel{display:flex;gap:5px;align-items:center;flex-wrap:wrap;}
+.ie-pri-opt{display:flex;align-items:center;gap:2px;cursor:pointer;font-size:11px;color:var(--ts);}
+.ie-pri-opt input{width:12px;height:12px;accent-color:var(--ac);}
+.ie-actions{display:flex;gap:6px;justify-content:flex-end;}
+.btn-ie-save{padding:5px 14px;background:var(--ac);color:#f5ead5;border:none;border-radius:4px;font-size:12px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;transition:background .15s;}
+.btn-ie-save:hover{background:#7a4e1a;}
+.btn-ie-cancel{padding:5px 10px;background:#e8e0d0;color:var(--ts);border:none;border-radius:4px;font-size:12px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;}
+.btn-ie-cancel:hover{background:#d0c8b8;}
+
+.add-form{background:#f6f1e8;border:1px dashed var(--pbd);border-radius:6px;padding:12px 13px;}
+.form-ttl{font-size:11px;color:var(--ts);letter-spacing:.1em;font-weight:500;margin-bottom:9px;}
+.f-row{display:flex;gap:8px;margin-bottom:8px;}
+.f-field{display:flex;flex-direction:column;gap:3px;flex:1;}
+.f-field label{font-size:10px;color:var(--th);letter-spacing:.05em;}
+.f-in{font-family:'Noto Sans JP',sans-serif;font-size:12px;border:1px solid var(--pbd);border-radius:4px;padding:5px 8px;background:#fff;color:var(--tp);outline:none;width:100%;transition:border-color .15s;}
+.f-in:focus{border-color:var(--ac);}
+textarea.f-in{resize:none;height:48px;line-height:1.5;}
+.f-actions{display:flex;justify-content:flex-end;margin-top:4px;}
+.btn-add{padding:6px 14px;background:var(--ac);color:#f5ead5;border:none;border-radius:4px;font-family:'Noto Sans JP',sans-serif;font-size:12px;cursor:pointer;letter-spacing:.04em;transition:background .15s;}
+.btn-add:hover{background:#7a4e1a;}
+
+/* SORT TOOLBAR */
+.sort-bar{display:flex;align-items:center;gap:6px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--pbd);flex-wrap:wrap;}
+.sort-lbl{font-size:10px;color:var(--th);letter-spacing:.06em;white-space:nowrap;}
+.sort-btn{padding:4px 10px;border:1px solid var(--pbd);background:#fff;color:var(--ts);border-radius:4px;font-family:'Noto Sans JP',sans-serif;font-size:11px;cursor:pointer;transition:background .13s,border-color .13s;letter-spacing:.03em;}
+.sort-btn:hover{background:var(--alt);border-color:var(--ac);}
+.sort-sep{width:1px;height:14px;background:var(--pbd);margin:0 2px;}
+
+/* PRIORITY */
+.pri-badge{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px;letter-spacing:.04em;flex-shrink:0;}
+.pri-高{background:#fde8e8;color:#b02820;}
+.pri-中{background:#fdf0d8;color:#9a6010;}
+.pri-低{background:#e4f2e8;color:#2a7048;}
+.pri-sel{display:flex;gap:5px;align-items:center;}
+.pri-opt{display:flex;align-items:center;gap:3px;cursor:pointer;}
+.pri-opt input{width:13px;height:13px;accent-color:var(--ac);cursor:pointer;}
+.pri-opt span{font-size:11px;color:var(--ts);}
+
+/* PRINT MODAL */
+.pmw{display:none;position:fixed;inset:0;background:rgba(20,14,6,.75);z-index:300;flex-direction:column;}
+.pmw.open{display:flex;}
+.pm{display:flex;flex-direction:column;width:100%;height:100%;}
+.pm-hd{background:var(--hc);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,.4);}
+.pm-hd h2{font-family:'Shippori Mincho',serif;font-size:16px;color:#f5ead5;letter-spacing:.1em;}
+.pm-hd-right{display:flex;align-items:center;gap:12px;}
+.pm-page-info{font-size:11px;color:#c8a870;letter-spacing:.06em;}
+.pm-paper-bg{flex:1;background:#404040;overflow-y:auto;overflow-x:hidden;padding:32px 0;display:flex;flex-direction:column;align-items:center;}
+.a4-wrap{flex-shrink:0;display:flex;flex-direction:column;align-items:center;}
+.a4-paper{width:794px;background:#fff;padding:57px 45px;box-shadow:0 4px 24px rgba(0,0,0,.55);font-family:'Noto Sans JP',sans-serif;color:#2a2018;position:relative;flex-shrink:0;}
+.a4-paper .pg-break{position:absolute;left:0;right:0;border-top:1.5px dashed #c0b8a0;display:flex;align-items:center;justify-content:center;pointer-events:none;}
+.a4-paper .pg-break::after{content:'— ページ区切り —';font-size:8px;color:#b0a888;background:#fff;padding:0 8px;letter-spacing:.08em;position:relative;top:-1px;}
+.a4-doc-title{font-family:'Shippori Mincho',serif;font-size:15px;font-weight:700;letter-spacing:.15em;border-bottom:2px solid #8b5e2a;padding-bottom:6px;margin-bottom:16px;display:flex;align-items:baseline;justify-content:space-between;}
+.a4-doc-meta{font-size:10px;color:#a0906a;font-family:'Noto Sans JP',sans-serif;letter-spacing:.05em;}
+.a4-desk-block{margin-bottom:18px;}
+.a4-desk-title{font-size:12px;font-weight:700;color:#fff;background:#6b4c28;padding:5px 10px;border-radius:3px 3px 0 0;letter-spacing:.08em;}
+.a4-desk-inner{display:grid;grid-template-columns:1fr 1fr 1fr;border:1px solid #c0a060;border-top:none;border-radius:0 0 4px 4px;overflow:hidden;}
+.a4-unit{padding:10px 12px;}
+.a4-unit:not(:last-child){border-right:1px solid #e0d0a0;}
+.a4-unit-title{font-size:10px;font-weight:700;color:#8b5e2a;letter-spacing:.1em;border-bottom:1.5px solid #c8a870;padding-bottom:3px;margin-bottom:8px;}
+.a4-sub-title{font-size:9px;font-weight:700;color:#a08050;letter-spacing:.06em;border-bottom:1px solid #e8d8b0;padding-bottom:2px;margin:6px 0 4px;}
+.a4-drw{margin-bottom:9px;}
+.a4-drw:last-child{margin-bottom:0;}
+.a4-drw-hd{display:flex;align-items:baseline;gap:6px;margin-bottom:3px;}
+.a4-drw-stage{font-size:9px;color:#fff;background:#a08050;padding:1px 5px;border-radius:2px;flex-shrink:0;}
+.a4-drw-name{font-size:11px;font-weight:700;color:#2a2018;}
+.a4-item-row{display:flex;align-items:baseline;gap:6px;font-size:10px;padding:2px 0 2px 10px;border-bottom:1px solid #f0e8d8;}
+.a4-item-row:last-child{border-bottom:none;}
+.a4-item-name{flex:1;color:#2a2018;}
+.a4-item-qty{color:#8b5e2a;font-weight:500;white-space:nowrap;flex-shrink:0;}
+.a4-item-memo{color:#a0906a;font-size:9px;flex:1;text-align:right;}
+.a4-empty{font-size:9px;color:#a0906a;font-style:italic;padding-left:10px;}
+.a4-memo-text{font-size:10px;color:#5a4820;white-space:pre-wrap;line-height:1.7;padding-left:4px;}
+.a4-cl-item{display:flex;align-items:baseline;gap:5px;font-size:10px;padding:2px 0 2px 4px;border-bottom:1px solid #f0e8d8;}
+.a4-cl-item:last-child{border-bottom:none;}
+.a4-footer{font-size:9px;color:#a0906a;text-align:right;margin-top:14px;padding-top:8px;border-top:1px solid #d0c090;letter-spacing:.06em;}
+.pm-actions{display:flex;justify-content:flex-end;gap:10px;padding:12px 20px;border-top:1px solid rgba(200,168,112,.25);flex-shrink:0;background:var(--hc);}
+
+/* LIST MODAL */
+.lm-sort-btn{padding:4px 11px;border:1px solid rgba(200,168,112,.5);background:transparent;color:#c8a870;border-radius:4px;font-family:'Noto Sans JP',sans-serif;font-size:11px;cursor:pointer;letter-spacing:.04em;transition:background .13s;}
+.lm-sort-btn:hover{background:rgba(200,168,112,.18);}
+.lm-sort-btn.active{background:#c8a870;color:#2a1808;border-color:#c8a870;}
+.lm-table-wrap{width:100%;overflow-x:auto;padding:16px 20px;}
+.lm-table{width:100%;border-collapse:collapse;font-size:12px;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.08);}
+.lm-table th{background:#6b4c28;color:#f5ead5;padding:9px 12px;text-align:left;font-weight:500;letter-spacing:.06em;font-size:11px;white-space:nowrap;cursor:pointer;user-select:none;}
+.lm-table th:hover{background:#7a5c38;}
+.lm-table th.sort-asc::after{content:' ▲';font-size:9px;opacity:.8;}
+.lm-table th.sort-desc::after{content:' ▼';font-size:9px;opacity:.8;}
+.lm-table td{padding:8px 12px;border-bottom:1px solid #f0e8d8;vertical-align:middle;color:var(--tp);}
+.lm-table tr:last-child td{border-bottom:none;}
+.lm-table tr:hover td{background:#fdf8f0;}
+.lm-table tr.expired td{background:#fff4f4;}
+.lm-table tr.expired td:first-child{border-left:3px solid #c03030;}
+.lm-dl-ok{font-size:11px;color:var(--th);}
+.lm-dl-near{font-size:11px;color:#9a6010;font-weight:700;}
+.lm-dl-over{font-size:11px;color:#b02820;font-weight:700;}
+.lm-loc{font-size:11px;color:var(--th);}
+.lm-empty{padding:48px;text-align:center;color:var(--th);font-size:13px;letter-spacing:.06em;}
+
+@media print{
+  @page{size:A4 landscape;margin:12mm 10mm;}
+  header,main,.modal-wrap,#print-modal,#list-modal .pm-hd,#list-modal .pm-actions,
+  #list-modal [style*="pm-hd"],[style*="sort"],.lm-sort-btn,.pg-break{display:none!important;}
+  body{background:#fff;}
+  #list-modal.open{display:block!important;position:static!important;background:none!important;}
+  #list-modal .pm{display:block!important;height:auto!important;}
+  #list-modal .pm-paper-bg{display:block!important;background:none!important;height:auto!important;overflow:visible!important;padding:0!important;}
+  .lm-table-wrap{padding:0!important;}
+  .lm-table{box-shadow:none!important;font-size:11px;}
+  .pmw:not(#list-modal){display:none!important;}
+  .pmw#list-modal:not(.open){display:none!important;}
+  .pm-paper-bg#print-body{display:none!important;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🗂 デスク引き出し管理</h1>
+    <div class="hd-sub">DESK DRAWER ORGANIZER</div>
+  </div>
+  <div class="hd-btns">
+    <button class="btn pri" onclick="addDesk()">＋ デスクを追加</button>
+    <button class="btn" onclick="openListModal()">📋 中身一覧</button>
+    <button class="btn" onclick="openPrintModal()">🖨 印刷プレビュー</button>
+  </div>
+</header>
+
+<main id="main-area"></main>
+
+<!-- 引き出し編集モーダル -->
+<div class="modal-wrap" id="edit-modal" onclick="closeEditModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-hd">
+      <div class="modal-hd-left">
+        <div class="modal-hd-id" id="m-id"></div>
+        <input class="modal-hd-name-in" id="m-name" placeholder="引き出し名を入力…" oninput="onDrawerNameChange()" />
+      </div>
+      <button class="modal-close" onclick="closeEditModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="sort-bar">
+        <span class="sort-lbl">並び替え：</span>
+        <button class="sort-btn" onclick="sortItems('pri')">重要度順</button>
+        <button class="sort-btn" onclick="sortItems('name')">名前順</button>
+        <div class="sort-sep"></div>
+        <span class="sort-lbl" style="font-size:9px">↕ ドラッグで手動変更</span>
+      </div>
+      <div class="item-list" id="m-list"></div>
+      <div class="add-form">
+        <div class="form-ttl">＋ アイテムを追加</div>
+        <div class="f-row">
+          <div class="f-field" style="flex:2"><label>品名 *</label><input class="f-in" id="f-name" placeholder="例：ホチキス" /></div>
+          <div class="f-field" style="flex:1"><label>数量 <span style="font-size:9px;color:var(--th)">（ホイール↑↓）</span></label><input class="f-in" id="f-qty" placeholder="1個" style="cursor:ns-resize" /></div>
+        </div>
+        <div class="f-row">
+          <div class="f-field" style="flex:1">
+            <label>重要度</label>
+            <div class="pri-sel">
+              <label class="pri-opt"><input type="radio" name="f-pri" value="" checked /><span>なし</span></label>
+              <label class="pri-opt"><input type="radio" name="f-pri" value="高" /><span style="color:#b02820;font-weight:700">● 高</span></label>
+              <label class="pri-opt"><input type="radio" name="f-pri" value="中" /><span style="color:#9a6010;font-weight:700">● 中</span></label>
+              <label class="pri-opt"><input type="radio" name="f-pri" value="低" /><span style="color:#2a7048;font-weight:700">● 低</span></label>
+            </div>
+          </div>
+          <div class="f-field" style="flex:1"><label>期限</label><input class="f-in" id="f-deadline" type="date" /></div>
+        </div>
+        <div class="f-row">
+          <div class="f-field"><label>メモ（任意）</label><textarea class="f-in" id="f-memo" placeholder="補足情報など…"></textarea></div>
+        </div>
+        <div class="f-actions"><button class="btn-add" onclick="addItem()">追加</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 中身一覧モーダル -->
+<div class="pmw" id="list-modal">
+  <div class="pm">
+    <div class="pm-hd">
+      <h2>📋 中身一覧</h2>
+      <div class="pm-hd-right">
+        <span class="pm-page-info" id="lm-count"></span>
+        <button class="modal-close" onclick="closeListModal()" title="閉じる">✕</button>
+      </div>
+    </div>
+    <div style="background:var(--hc);padding:8px 20px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid rgba(200,168,112,.2);">
+      <span style="font-size:11px;color:#c8a870;letter-spacing:.06em">並び替え：</span>
+      <button class="lm-sort-btn active" id="ls-pri"   onclick="setListSort('pri')">重要度順</button>
+      <button class="lm-sort-btn"        id="ls-qty"   onclick="setListSort('qty')">数量順</button>
+      <button class="lm-sort-btn"        id="ls-dl"    onclick="setListSort('dl')">期限順</button>
+      <button class="lm-sort-btn"        id="ls-name"  onclick="setListSort('name')">名前順</button>
+      <button class="lm-sort-btn"        id="ls-loc"   onclick="setListSort('loc')">場所順</button>
+      <div style="margin-left:auto;display:flex;gap:6px;align-items:center">
+        <label style="font-size:11px;color:#c8a870;display:flex;align-items:center;gap:4px;cursor:pointer">
+          <input type="checkbox" id="lm-hide-done" onchange="renderListModal()" style="accent-color:#c8a870" />
+          <span>期限切れのみ</span>
+        </label>
+      </div>
+    </div>
+    <div class="pm-paper-bg" id="list-body" style="padding:0;background:#f8f4ec;"></div>
+    <div class="pm-actions">
+      <button class="btn" onclick="closeListModal()">閉じる</button>
+      <button class="btn pri" onclick="printListModal()">🖨 印刷する（A4）</button>
+    </div>
+  </div>
+</div>
+
+<!-- 印刷プレビュー -->
+<div class="pmw" id="print-modal">
+  <div class="pm">
+    <div class="pm-hd">
+      <h2>📄 A4 印刷プレビュー</h2>
+      <div class="pm-hd-right">
+        <span class="pm-page-info" id="pm-page-info"></span>
+        <button class="modal-close" onclick="closePrintModal()" title="閉じる">✕</button>
+      </div>
+    </div>
+    <div class="pm-paper-bg" id="print-body"></div>
+    <div class="pm-actions">
+      <button class="btn" onclick="closePrintModal()">閉じる</button>
+      <button class="btn pri" onclick="window.print()">🖨 印刷する（A4）</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── CONSTANTS (declared first to avoid ReferenceError) ── */
+const TC=['#5a7a4a','#4a6a8a','#8a4a5a','#7a6030','#5a4a88','#3a7a70','#8a6020','#4a6050'];
+const PRI_ORDER={'高':0,'中':1,'低':2,'':3};
+const PRI_DOT_COLOR={'高':'#c03830','中':'#c07820','低':'#3a7858'};
+const MAX_DRAWERS=8, MIN_DRAWERS=1, MAX_CENTER_SLOTS=2;
+const MOD_LABELS={'memo':'📌 メモ','checklist':'☑ チェックリスト','drawer':'🗂 引き出し'};
+
+let UID=0;
+let state={desks:[],nextId:1};
+let active={deskId:null,unit:null,index:null,slotIdx:null};
+
+/* ── UTIL ── */
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function unitLabel(unit){return unit==='left'?'左':unit==='right'?'右':'中央';}
+function drawerLocationLabel(desk,unit,index,slotIdx){
+  if(unit==='center'){
+    const slot=desk.centerSlots[slotIdx];
+    const sn=slot&&slot.name?slot.name:MOD_LABELS[slot&&slot.type||'drawer'];
+    return `${desk.name}  ／  中央スロット${slotIdx+1}（${sn}）`;
+  }
+  return `${desk.name}  ／  ${unitLabel(unit)}側 第${index+1}段`;
+}
+function priClass(p){return p?'pri-'+p:'';}
+
+/* ── STATE FACTORY ── */
+function mkDrawers(n){const a=[];for(let i=0;i<n;i++)a.push({name:'',items:[]});return a;}
+function mkSlot(type){return{type:type||'memo',memo:'',checklist:[],name:'',items:[]};}
+function mkDesk(num){
+  return{id:'desk-'+(++UID),name:`デスク ${num}`,
+    centerSlots:[mkSlot('memo')],
+    drawers:{left:mkDrawers(3),center:[{name:'',items:[]}],right:mkDrawers(3)}};
+}
+
+/* ── PERSIST ── */
+function load(){
+  try{
+    const s=localStorage.getItem('desk-mgr-v5');
+    if(s){state=JSON.parse(s);UID=state.nextId||state.desks.length;}
+    else{state.desks=[mkDesk(1)];state.nextId=2;}
+    // migrate from v4 or earlier
+    state.desks.forEach(d=>{
+      if(!d.drawers.center)d.drawers.center=[{name:'',items:[]}];
+      // migrate old centerModule/centerMemo/centerChecklist → centerSlots
+      if(!d.centerSlots){
+        const type=d.centerModule||'memo';
+        const slot=mkSlot(type);
+        if(type==='memo')slot.memo=d.centerMemo||'';
+        if(type==='checklist')slot.checklist=d.centerChecklist||[];
+        if(type==='drawer')slot.items=d.drawers.center[0]?d.drawers.center[0].items:[];
+        d.centerSlots=[slot];
+        delete d.centerModule;delete d.centerMemo;delete d.centerChecklist;
+      }
+      // ensure slots have required fields
+      d.centerSlots.forEach(sl=>{
+        if(!sl.items)sl.items=[];
+        if(!sl.checklist)sl.checklist=[];
+        if(sl.memo===undefined)sl.memo='';
+        if(!sl.name)sl.name='';
+      });
+    });
+  }catch(e){state.desks=[mkDesk(1)];state.nextId=2;}
+}
+function save(){state.nextId=UID+1;localStorage.setItem('desk-mgr-v5',JSON.stringify(state));}
+
+/* ── DESK ADD/DELETE ── */
+function addDesk(){
+  state.desks.push(mkDesk(state.desks.length+1));
+  save();renderAll();
+  setTimeout(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}),50);
+}
+function deleteDesk(id){
+  if(state.desks.length===1){alert('最後のデスクは削除できません。');return;}
+  if(!confirm('このデスクを削除しますか？\n登録済みのデータはすべて消えます。'))return;
+  if(active.deskId===id)closeEditModal();
+  state.desks=state.desks.filter(d=>d.id!==id);
+  save();renderAll();
+}
+function onDeskNameChange(id,val){
+  const d=state.desks.find(d=>d.id===id);if(d){d.name=val;save();}
+}
+
+/* ── SIDE DRAWER COUNT ── */
+function addDrawerToUnit(deskId,unit){
+  const desk=state.desks.find(d=>d.id===deskId);if(!desk)return;
+  if(desk.drawers[unit].length>=MAX_DRAWERS){alert(`引き出しは最大${MAX_DRAWERS}段まで追加できます。`);return;}
+  desk.drawers[unit].push({name:'',items:[]});
+  save();rerenderSideUnit(deskId,unit);
+}
+function removeDrawerFromUnit(deskId,unit){
+  const desk=state.desks.find(d=>d.id===deskId);if(!desk)return;
+  const arr=desk.drawers[unit];
+  if(arr.length<=MIN_DRAWERS){alert('最低1段は必要です。');return;}
+  const last=arr[arr.length-1];
+  if(last.items.length>0){
+    if(!confirm(`最下段（${arr.length}段目）に${last.items.length}件のアイテムがあります。\n削除してもよいですか？`))return;
+    if(active.deskId===deskId&&active.unit===unit&&active.index===arr.length-1)closeEditModal();
+  }
+  arr.pop();
+  save();rerenderSideUnit(deskId,unit);
+}
+
+/* ── CENTER SLOTS ── */
+function addCenterSlot(deskId){
+  const desk=state.desks.find(d=>d.id===deskId);if(!desk)return;
+  if(desk.centerSlots.length>=MAX_CENTER_SLOTS){return;}
+  desk.centerSlots.push(mkSlot('memo'));
+  save();rerenderCenter(deskId);
+}
+function removeCenterSlot(deskId,si){
+  const desk=state.desks.find(d=>d.id===deskId);if(!desk)return;
+  if(desk.centerSlots.length<=1){alert('スロットは最低1つ必要です。');return;}
+  if(active.deskId===deskId&&active.unit==='center'&&active.slotIdx===si)closeEditModal();
+  desk.centerSlots.splice(si,1);
+  save();rerenderCenter(deskId);
+}
+function switchSlotType(deskId,si,type){
+  const desk=state.desks.find(d=>d.id===deskId);if(!desk)return;
+  desk.centerSlots[si].type=type;
+  save();rerenderCenter(deskId);
+  if(type==='memo'){
+    const el=document.getElementById(`cs-memo-${deskId}-${si}`);
+    if(el)setTimeout(()=>el.focus(),50);
+  }
+}
+function saveCenterMemo(deskId,si,el){
+  const desk=state.desks.find(d=>d.id===deskId);if(!desk)return;
+  desk.centerSlots[si].memo=el.innerText||'';save();
+}
+function addCheck(deskId,si){
+  const inp=document.getElementById(`cl-in-${deskId}-${si}`);if(!inp)return;
+  const text=inp.value.trim();if(!text)return;
+  const desk=state.desks.find(d=>d.id===deskId);if(!desk)return;
+  desk.centerSlots[si].checklist.push({text,done:false});
+  inp.value='';save();rerenderCenter(deskId);
+}
+function toggleCheck(deskId,si,idx,done){
+  const desk=state.desks.find(d=>d.id===deskId);if(!desk)return;
+  desk.centerSlots[si].checklist[idx].done=done;save();rerenderCenter(deskId);
+}
+function deleteCheck(deskId,si,idx){
+  const desk=state.desks.find(d=>d.id===deskId);if(!desk)return;
+  desk.centerSlots[si].checklist.splice(idx,1);save();rerenderCenter(deskId);
+}
+function clearDoneChecks(deskId,si){
+  const desk=state.desks.find(d=>d.id===deskId);if(!desk)return;
+  desk.centerSlots[si].checklist=desk.centerSlots[si].checklist.filter(i=>!i.done);save();rerenderCenter(deskId);
+}
+
+/* ── RE-RENDER HELPERS ── */
+function rerenderSideUnit(deskId,unit){
+  const desk=state.desks.find(d=>d.id===deskId);if(!desk)return;
+  const el=document.getElementById(`du-${deskId}-${unit}`);
+  if(el)el.outerHTML=buildSideUnitHTML(desk,unit);
+}
+function rerenderCenter(deskId){
+  const desk=state.desks.find(d=>d.id===deskId);if(!desk)return;
+  const el=document.getElementById(`center-slots-${deskId}`);
+  if(el)el.outerHTML=buildCenterSlotsHTML(desk);
+}
+function refreshDrawer(deskId,unit,i,si){
+  const desk=state.desks.find(d=>d.id===deskId);if(!desk)return;
+  if(unit==='center'){
+    const el=document.getElementById(`cs-drawer-${deskId}-${si}`);
+    if(el)el.outerHTML=buildSlotDrawerEl(desk,si);
+  }else{
+    const el=document.getElementById(`dr-${deskId}-${unit}-${i}`);
+    if(el)el.outerHTML=mkSideDrawerHTML(desk,unit,i);
+  }
+}
+
+/* ── RENDER ALL ── */
+function renderAll(){
+  const main=document.getElementById('main-area');
+  main.innerHTML='';
+  state.desks.forEach((desk,di)=>main.appendChild(mkDeskCard(desk,di)));
+  const btn=document.createElement('button');
+  btn.className='add-desk-btn';btn.textContent='＋ デスクを追加';btn.onclick=addDesk;
+  main.appendChild(btn);
+}
+
+function mkDeskCard(desk,di){
+  const card=document.createElement('div');
+  card.className='desk-card';card.id='card-'+desk.id;
+  card.innerHTML=`
+    <div class="desk-card-header">
+      <span class="desk-num">DESK ${di+1}</span>
+      <input class="desk-name-input" value="${esc(desk.name)}" placeholder="デスク名…" oninput="onDeskNameChange('${desk.id}',this.value)" />
+      <button class="btn sm red" onclick="deleteDesk('${desk.id}')">🗑 削除</button>
+    </div>
+    <div class="desk-body">
+      ${buildSideUnitHTML(desk,'left')}
+      <div class="desk-surf">
+        <div class="surf-grain"></div>
+        <div class="surf-lbl">DESKTOP</div>
+        ${buildCenterSlotsHTML(desk)}
+      </div>
+      ${buildSideUnitHTML(desk,'right')}
+    </div>`;
+  return card;
+}
+
+/* ── SIDE UNIT ── */
+function buildSideUnitHTML(desk,unit){
+  const arr=desk.drawers[unit];
+  const label=unit==='left'?'◀ 左':'右 ▶';
+  const cls=unit==='left'?'dl':'dr';
+  return `<div class="du ${cls}" id="du-${desk.id}-${unit}">
+    <div class="du-lbl">${label}</div>
+    <div class="du-drawers">${arr.map((_,i)=>mkSideDrawerHTML(desk,unit,i)).join('')}</div>
+    <div class="du-controls">
+      <button class="du-ctrl-btn" onclick="removeDrawerFromUnit('${desk.id}','${unit}')" ${arr.length>MIN_DRAWERS?'':'disabled'}>－</button>
+      <button class="du-ctrl-btn" onclick="addDrawerToUnit('${desk.id}','${unit}')" ${arr.length<MAX_DRAWERS?'':'disabled'}>＋</button>
+    </div>
+    <div class="du-ctrl-label">${arr.length}段（最大${MAX_DRAWERS}）</div>
+  </div>`;
+}
+function mkSideDrawerHTML(desk,unit,i){
+  const d=desk.drawers[unit][i];
+  const side=unit==='left'?'左':'右';
+  const name=d.name||`${side} 第${i+1}段`;
+  const isActive=active.deskId===desk.id&&active.unit===unit&&active.index===i;
+  let tags='';
+  if(d.items.length===0)tags='<span class="d-empty">（未登録）</span>';
+  else{
+    tags=d.items.slice(0,6).map((it,idx)=>{
+      const dot=it.priority?`<span style="display:inline-block;width:5px;height:5px;border-radius:50%;background:${PRI_DOT_COLOR[it.priority]};margin-right:2px;vertical-align:middle;flex-shrink:0"></span>`:'';
+      return `<span class="d-tag" style="background:${TC[idx%TC.length]}" title="${esc(it.name)}${it.priority?' ['+it.priority+']':''}">${dot}${esc(it.name)}</span>`;
+    }).join('');
+    if(d.items.length>6)tags+=`<span class="d-tag" style="background:#888">+${d.items.length-6}</span>`;
+  }
+  return `<div class="drawer${isActive?' active':''}" id="dr-${desk.id}-${unit}-${i}" onclick="openDrawer('${desk.id}','${unit}',${i},null)">
+    <div class="d-stage">${side} 第${i+1}段</div>
+    <div class="d-name">${esc(name)}</div>
+    <div class="d-tags">${tags}</div>
+    <div class="d-count">${d.items.length>0?d.items.length+'点':''}</div>
+    <div class="d-handle"></div>
+  </div>`;
+}
+
+/* ── CENTER SLOTS ── */
+function buildCenterSlotsHTML(desk){
+  const slots=desk.centerSlots;
+  const slotsHTML=slots.map((sl,si)=>buildSlotHTML(desk,si)).join('');
+  const addBtn=slots.length<MAX_CENTER_SLOTS
+    ?`<button class="center-add-btn" onclick="addCenterSlot('${desk.id}')">＋ スロットを追加</button>`:'';
+  return `<div class="center-slots" id="center-slots-${desk.id}">${slotsHTML}${addBtn}</div>`;
+}
+
+function buildSlotHTML(desk,si){
+  const sl=desk.centerSlots[si];
+  const types=['memo','checklist','drawer'];
+  const tabs=types.map(t=>`<button class="cs-type-btn${sl.type===t?' active':''}" onclick="switchSlotType('${desk.id}',${si},'${t}')">${MOD_LABELS[t]}</button>`).join('');
+  const removeBtn=desk.centerSlots.length>1
+    ?`<button class="cs-remove-btn" onclick="removeCenterSlot('${desk.id}',${si})" title="スロットを削除">✕</button>`:'';
+  let body='';
+  if(sl.type==='memo')     body=buildSlotMemo(desk,si);
+  else if(sl.type==='checklist') body=buildSlotChecklist(desk,si);
+  else                     body=buildSlotDrawerEl(desk,si);
+  return `<div class="center-slot">
+    <div class="center-slot-header">${tabs}${removeBtn}</div>
+    ${body}
+  </div>`;
+}
+
+function buildSlotMemo(desk,si){
+  // Use a sentinel to safely set textContent after insert
+  return `<div class="surf-memo-wrap">
+    <div class="surf-memo-title">📌 メモ <span class="surf-memo-edit-hint">クリックで編集</span></div>
+    <div class="surf-memo-body" id="cs-memo-${desk.id}-${si}" contenteditable="true"
+         onblur="saveCenterMemo('${desk.id}',${si},this)"
+         onkeydown="if(event.key==='Escape')this.blur()"
+         data-memo="${esc(desk.centerSlots[si].memo||'')}"></div>
+  </div>`;
+  // textContent set in postRender
+}
+
+function buildSlotChecklist(desk,si){
+  const items=desk.centerSlots[si].checklist||[];
+  const done=items.filter(i=>i.done).length;
+  const itemsHTML=items.length===0
+    ?`<div style="font-size:9px;color:#a0906a;font-style:italic;padding:3px 0">下のフォームから追加…</div>`
+    :items.map((it,idx)=>`
+      <div class="cl-item">
+        <input type="checkbox" ${it.done?'checked':''} onchange="toggleCheck('${desk.id}',${si},${idx},this.checked)" />
+        <span class="cl-item-text${it.done?' done':''}">${esc(it.text)}</span>
+        <button class="cl-item-del" onclick="deleteCheck('${desk.id}',${si},${idx})">✕</button>
+      </div>`).join('');
+  return `<div class="surf-checklist">
+    <div class="cl-title-row">
+      <span class="cl-title">☑${items.length?` (${done}/${items.length})`:''}</span>
+      ${done>0?`<button class="cl-clear-btn" onclick="clearDoneChecks('${desk.id}',${si})">完了を削除</button>`:''}
+    </div>
+    <div class="cl-items">${itemsHTML}</div>
+    <div class="cl-add-row">
+      <input class="cl-add-in" id="cl-in-${desk.id}-${si}" placeholder="追加…" onkeydown="if(event.key==='Enter')addCheck('${desk.id}',${si})" />
+      <button class="cl-add-btn" onclick="addCheck('${desk.id}',${si})">追加</button>
+    </div>
+  </div>`;
+}
+
+function buildSlotDrawerEl(desk,si){
+  const sl=desk.centerSlots[si];
+  const name=sl.name||'中央引き出し';
+  const isActive=active.deskId===desk.id&&active.unit==='center'&&active.slotIdx===si;
+  let tags='';
+  if(!sl.items||sl.items.length===0)tags='<span class="cd-empty">（未登録）</span>';
+  else{
+    tags=sl.items.slice(0,7).map((it,idx)=>{
+      const dot=it.priority?`<span style="display:inline-block;width:5px;height:5px;border-radius:50%;background:${PRI_DOT_COLOR[it.priority]};margin-right:2px;vertical-align:middle"></span>`:'';
+      return `<span class="d-tag" style="background:${TC[idx%TC.length]}">${dot}${esc(it.name)}</span>`;
+    }).join('');
+    if(sl.items.length>7)tags+=`<span class="d-tag" style="background:#888">+${sl.items.length-7}</span>`;
+  }
+  return `<div class="center-drawer${isActive?' active':''}" id="cs-drawer-${desk.id}-${si}" onclick="openDrawer('${desk.id}','center',0,${si})">
+    <div class="cd-name">${esc(name)}</div>
+    <div class="cd-tags">${tags}</div>
+    <div class="cd-count">${sl.items&&sl.items.length>0?sl.items.length+'点':''}</div>
+    <div class="c-handle"></div>
+  </div>`;
+}
+
+/* Set memo text safely via textContent after DOM render */
+function postRenderMemos(){
+  document.querySelectorAll('.surf-memo-body[data-memo]').forEach(el=>{
+    el.textContent=el.dataset.memo;
+    delete el.dataset.memo;
+  });
+}
+
+/* ── DRAWER EDIT MODAL ── */
+function openDrawer(deskId,unit,index,slotIdx){
+  active={deskId,unit,index,slotIdx};
+  const desk=state.desks.find(d=>d.id===deskId);
+  let dr;
+  if(unit==='center'){
+    dr=desk.centerSlots[slotIdx];
+  }else{
+    dr=desk.drawers[unit][index];
+  }
+  document.getElementById('m-id').textContent=drawerLocationLabel(desk,unit,index,slotIdx);
+  document.getElementById('m-name').value=dr.name||'';
+  renderModalList();
+  document.getElementById('edit-modal').classList.add('open');
+  editingIdx=null;
+  document.getElementById('f-name').value='';
+  document.getElementById('f-qty').value='';
+  document.getElementById('f-memo').value='';
+  const nr=document.querySelector('input[name="f-pri"][value=""]');if(nr)nr.checked=true;
+  setTimeout(()=>document.getElementById('f-name').focus(),100);
+  clearAllHighlights(deskId);
+  const hlId=unit==='center'?`cs-drawer-${deskId}-${slotIdx}`:`dr-${deskId}-${unit}-${index}`;
+  const hlEl=document.getElementById(hlId);if(hlEl)hlEl.classList.add('active');
+}
+function clearAllHighlights(deskId){
+  const desk=state.desks.find(d=>d.id===deskId);if(!desk)return;
+  ['left','right'].forEach(u=>desk.drawers[u].forEach((_,i)=>{
+    const el=document.getElementById(`dr-${deskId}-${u}-${i}`);if(el)el.classList.remove('active');
+  }));
+  desk.centerSlots.forEach((_,si)=>{
+    const el=document.getElementById(`cs-drawer-${deskId}-${si}`);if(el)el.classList.remove('active');
+  });
+}
+function closeEditModal(e){
+  if(e&&e.target!==document.getElementById('edit-modal'))return;
+  document.getElementById('edit-modal').classList.remove('open');
+  if(active.deskId)clearAllHighlights(active.deskId);
+  editingIdx=null;
+  active={deskId:null,unit:null,index:null,slotIdx:null};
+}
+
+function getActiveDrawerData(){
+  const desk=state.desks.find(d=>d.id===active.deskId);
+  if(!desk)return null;
+  if(active.unit==='center')return desk.centerSlots[active.slotIdx];
+  return desk.drawers[active.unit][active.index];
+}
+
+function onDrawerNameChange(){
+  const val=document.getElementById('m-name').value;
+  const dr=getActiveDrawerData();if(!dr)return;
+  dr.name=val;save();
+  refreshDrawer(active.deskId,active.unit,active.index,active.slotIdx);
+  const desk=state.desks.find(d=>d.id===active.deskId);
+  document.getElementById('m-id').textContent=drawerLocationLabel(desk,active.unit,active.index,active.slotIdx);
+}
+
+/* ── SORT ── */
+function sortItems(mode){
+  const dr=getActiveDrawerData();if(!dr||!dr.items)return;
+  if(mode==='pri')dr.items.sort((a,b)=>PRI_ORDER[a.priority||'']-PRI_ORDER[b.priority||'']);
+  else if(mode==='name')dr.items.sort((a,b)=>a.name.localeCompare(b.name,'ja'));
+  save();renderModalList();refreshDrawer(active.deskId,active.unit,active.index,active.slotIdx);
+}
+
+/* ── DRAG ── */
+let dragSrcIdx=null;
+let editingIdx=null; // index of item currently in edit mode
+
+function renderModalList(keepEditIdx){
+  const dr=getActiveDrawerData();
+  const list=document.getElementById('m-list');
+  if(!dr||!dr.items||dr.items.length===0){
+    list.innerHTML='<div class="no-items">まだアイテムがありません</div>';
+    editingIdx=null;return;
+  }
+  list.innerHTML='';
+  const today=new Date();today.setHours(0,0,0,0);
+
+  dr.items.forEach((it,idx)=>{
+    const wrapper=document.createElement('div');
+    wrapper.style.marginBottom='8px';
+
+    // ── DISPLAY CARD ──
+    const c=document.createElement('div');
+    c.className='item-card';c.draggable=true;c.dataset.idx=idx;
+    const priDot=it.priority?`<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:${PRI_DOT_COLOR[it.priority]};margin-right:3px;vertical-align:middle"></span>`:'';
+    const priBadge=it.priority?`<span class="pri-badge ${priClass(it.priority)}">${it.priority}</span>`:'';
+    const dlDate=it.deadline?new Date(it.deadline):null;if(dlDate)dlDate.setHours(0,0,0,0);
+    const daysLeft=dlDate?Math.round((dlDate-today)/(1000*60*60*24)):null;
+    const dlHtml=it.deadline?`<div style="font-size:10px;margin-top:2px"><span class="${dlClass(daysLeft)}">🗓 ${dlLabel(daysLeft,it.deadline)}</span></div>`:'';
+    c.innerHTML=`
+      <span class="i-drag" title="ドラッグして並べ替え">⠿</span>
+      <div class="i-bar" style="background:${TC[idx%TC.length]}"></div>
+      <div class="i-info">
+        <div class="i-name">${priDot}${esc(it.name)} ${priBadge}</div>
+        ${it.qty?`<div class="i-qty">${esc(it.qty)}</div>`:''}
+        ${dlHtml}
+        ${it.memo?`<div class="i-memo">${esc(it.memo)}</div>`:''}
+      </div>
+      <div class="i-actions">
+        <button class="i-edit-btn" title="編集">✏</button>
+        <button class="i-del" title="削除">🗑</button>
+      </div>`;
+
+    // edit button
+    c.querySelector('.i-edit-btn').addEventListener('click',()=>{
+      if(editingIdx===idx){cancelEditItem(wrapper,c);return;}
+      cancelAllEdits();
+      editingIdx=idx;
+      openEditForm(wrapper,c,it,idx);
+    });
+    // delete button
+    c.querySelector('.i-del').addEventListener('click',()=>{
+      cancelAllEdits();
+      openDeleteConfirm(wrapper,c,idx);
+    });
+
+    // drag
+    c.addEventListener('dragstart',e=>{dragSrcIdx=idx;c.classList.add('dragging');e.dataTransfer.effectAllowed='move';});
+    c.addEventListener('dragend',()=>{dragSrcIdx=null;list.querySelectorAll('.item-card').forEach(el=>el.classList.remove('dragging','drag-over','drag-over-bottom'));});
+    c.addEventListener('dragover',e=>{
+      e.preventDefault();if(dragSrcIdx===null||dragSrcIdx===idx)return;
+      const mid=c.getBoundingClientRect().top+c.getBoundingClientRect().height/2;
+      c.classList.remove('drag-over','drag-over-bottom');
+      c.classList.add(e.clientY<mid?'drag-over':'drag-over-bottom');
+    });
+    c.addEventListener('dragleave',()=>c.classList.remove('drag-over','drag-over-bottom'));
+    c.addEventListener('drop',e=>{
+      e.preventDefault();if(dragSrcIdx===null||dragSrcIdx===idx)return;
+      const dr2=getActiveDrawerData();if(!dr2||!dr2.items)return;
+      const insertAfter=e.clientY>c.getBoundingClientRect().top+c.getBoundingClientRect().height/2;
+      const moved=dr2.items.splice(dragSrcIdx,1)[0];
+      let target=parseInt(c.dataset.idx);
+      if(dragSrcIdx<target)target--;
+      dr2.items.splice(insertAfter?target+1:target,0,moved);
+      dragSrcIdx=null;save();renderModalList();refreshDrawer(active.deskId,active.unit,active.index,active.slotIdx);
+    });
+
+    wrapper.appendChild(c);
+    // auto-reopen edit form if this was the item being edited
+    if(keepEditIdx===idx){
+      editingIdx=idx;
+      openEditForm(wrapper,c,it,idx);
+    }
+    list.appendChild(wrapper);
+  });
+}
+
+/* ── INLINE DELETE CONFIRM ── */
+function openDeleteConfirm(wrapper,card,idx){
+  const bar=document.createElement('div');
+  bar.className='del-confirm';
+  bar.innerHTML=`<span>このアイテムを削除しますか？</span>
+    <div class="del-confirm-btns">
+      <button class="btn-del-cancel">キャンセル</button>
+      <button class="btn-del-ok">削除する</button>
+    </div>`;
+  bar.querySelector('.btn-del-cancel').addEventListener('click',()=>bar.remove());
+  bar.querySelector('.btn-del-ok').addEventListener('click',()=>{
+    const dr=getActiveDrawerData();if(!dr||!dr.items)return;
+    dr.items.splice(idx,1);
+    save();renderModalList();refreshDrawer(active.deskId,active.unit,active.index,active.slotIdx);
+  });
+  wrapper.appendChild(bar);
+  bar.querySelector('.btn-del-cancel').focus();
+}
+
+/* ── INLINE EDIT FORM ── */
+function openEditForm(wrapper,card,it,idx){
+  card.style.opacity='.6';
+  const form=document.createElement('div');
+  form.className='item-edit-form';
+  form.dataset.editIdx=idx;
+  const priOpts=['','高','中','低'].map(v=>`
+    <label class="ie-pri-opt"><input type="radio" name="ie-pri-${idx}" value="${v}" ${(it.priority||'')==v?'checked':''}/>
+    <span>${v||'なし'}</span></label>`).join('');
+  form.innerHTML=`
+    <div class="ie-row">
+      <div class="ie-field" style="flex:2"><label>品名 *</label><input class="ie-in" id="ie-name-${idx}" value="${esc(it.name)}" /></div>
+      <div class="ie-field" style="flex:1"><label>数量</label><input class="ie-in" id="ie-qty-${idx}" value="${esc(it.qty||'')}" style="cursor:ns-resize" /></div>
+    </div>
+    <div class="ie-row">
+      <div class="ie-field" style="flex:1"><label>重要度</label><div class="ie-pri-sel">${priOpts}</div></div>
+      <div class="ie-field" style="flex:1"><label>期限</label><input class="ie-in" id="ie-dl-${idx}" type="date" value="${it.deadline||''}" /></div>
+    </div>
+    <div class="ie-row">
+      <div class="ie-field"><label>メモ</label><textarea class="ie-in" id="ie-memo-${idx}">${esc(it.memo||'')}</textarea></div>
+    </div>
+    <div class="ie-actions">
+      <button class="btn-ie-cancel">キャンセル</button>
+      <button class="btn-ie-save">保存</button>
+    </div>`;
+
+  // wheel on qty
+  const qtyEl=form.querySelector(`#ie-qty-${idx}`);
+  qtyEl.addEventListener('wheel',e=>{
+    e.preventDefault();
+    const m=qtyEl.value.match(/^(-?\d+(\.\d+)?)(.*)/);
+    const num=m?parseFloat(m[1]):0,unit=m?m[3]:'';
+    const next=Math.max(0,num+(e.deltaY<0?1:-1));
+    qtyEl.value=(Number.isInteger(next)?next:next.toFixed(1))+unit;
+  },{passive:false});
+
+  form.querySelector('.btn-ie-cancel').addEventListener('click',()=>{cancelEditItem(wrapper,card);});
+  form.querySelector('.btn-ie-save').addEventListener('click',()=>{saveEditItem(wrapper,card,idx,form);});
+  form.querySelector(`#ie-name-${idx}`).addEventListener('keydown',e=>{if(e.key==='Enter')saveEditItem(wrapper,card,idx,form);});
+  wrapper.appendChild(form);
+  form.querySelector(`#ie-name-${idx}`).focus();
+}
+
+function saveEditItem(wrapper,card,idx,form){
+  const name=form.querySelector(`#ie-name-${idx}`).value.trim();
+  if(!name){form.querySelector(`#ie-name-${idx}`).focus();return;}
+  const qty=form.querySelector(`#ie-qty-${idx}`).value.trim();
+  const deadline=form.querySelector(`#ie-dl-${idx}`).value;
+  const memo=form.querySelector(`#ie-memo-${idx}`).value.trim();
+  const sel=form.querySelector(`input[name="ie-pri-${idx}"]:checked`);
+  const priority=sel?sel.value:'';
+  const dr=getActiveDrawerData();if(!dr||!dr.items)return;
+  dr.items[idx]={...dr.items[idx],name,qty,deadline,memo,priority};
+  editingIdx=null;save();
+  renderModalList();
+  refreshDrawer(active.deskId,active.unit,active.index,active.slotIdx);
+}
+
+function cancelEditItem(wrapper,card){
+  const form=wrapper.querySelector('.item-edit-form');
+  if(form)form.remove();
+  card.style.opacity='';
+  editingIdx=null;
+}
+
+function cancelAllEdits(){
+  document.querySelectorAll('.item-edit-form').forEach(f=>{
+    const w=f.parentElement;
+    const c=w&&w.querySelector('.item-card');
+    if(c)c.style.opacity='';
+    f.remove();
+  });
+  document.querySelectorAll('.del-confirm').forEach(b=>b.remove());
+  editingIdx=null;
+}
+
+function deleteItem(idx){
+  // legacy – kept for safety but not called from new UI
+  const dr=getActiveDrawerData();if(!dr||!dr.items)return;
+  dr.items.splice(idx,1);
+  save();renderModalList();refreshDrawer(active.deskId,active.unit,active.index,active.slotIdx);
+}
+
+function addItem(){
+  const name=document.getElementById('f-name').value.trim();
+  if(!name){document.getElementById('f-name').focus();return;}
+  const qty=document.getElementById('f-qty').value.trim();
+  const memo=document.getElementById('f-memo').value.trim();
+  const deadline=document.getElementById('f-deadline').value;
+  const sel=document.querySelector('input[name="f-pri"]:checked');
+  const priority=sel?sel.value:'';
+  const dr=getActiveDrawerData();if(!dr)return;
+  if(!dr.items)dr.items=[];
+  dr.items.push({name,qty,memo,priority,deadline});
+  save();renderModalList();refreshDrawer(active.deskId,active.unit,active.index,active.slotIdx);
+  document.getElementById('f-name').value='';
+  document.getElementById('f-qty').value='';
+  document.getElementById('f-memo').value='';
+  document.getElementById('f-deadline').value='';
+  const nr=document.querySelector('input[name="f-pri"][value=""]');if(nr)nr.checked=true;
+  document.getElementById('f-name').focus();
+}
+
+/* ── LIST MODAL ── */
+let listSort='pri';
+let listSortDir=1; // 1=asc -1=desc
+
+function collectAllItems(){
+  const rows=[];
+  const today=new Date();today.setHours(0,0,0,0);
+  state.desks.forEach((desk,di)=>{
+    function pushItems(items,locLabel){
+      (items||[]).forEach(it=>{
+        const dlDate=it.deadline?new Date(it.deadline):null;
+        if(dlDate)dlDate.setHours(0,0,0,0);
+        const daysLeft=dlDate?Math.round((dlDate-today)/(1000*60*60*24)):null;
+        rows.push({...it,deskName:desk.name,deskIdx:di,loc:locLabel,dlDate,daysLeft});
+      });
+    }
+    ['left','right'].forEach(u=>{
+      desk.drawers[u].forEach((dr,i)=>{
+        const name=dr.name||(u==='left'?'左':'右')+` 第${i+1}段`;
+        pushItems(dr.items,`${desk.name} › ${name}`);
+      });
+    });
+    desk.centerSlots.forEach((sl,si)=>{
+      if(sl.type==='drawer'){
+        const name=sl.name||`中央スロット${si+1}`;
+        pushItems(sl.items,`${desk.name} › ${name}`);
+      }
+    });
+  });
+  return rows;
+}
+
+function qtyNumeric(qty){
+  const m=String(qty||'').match(/^(\d+(\.\d+)?)/);
+  return m?parseFloat(m[1]):0;
+}
+
+function sortRows(rows){
+  const s=listSort,d=listSortDir;
+  return [...rows].sort((a,b)=>{
+    let v=0;
+    if(s==='pri')  v=PRI_ORDER[a.priority||'']-PRI_ORDER[b.priority||''];
+    else if(s==='qty') v=qtyNumeric(b.qty)-qtyNumeric(a.qty);
+    else if(s==='dl'){
+      const an=a.daysLeft==null?99999:a.daysLeft;
+      const bn=b.daysLeft==null?99999:b.daysLeft;
+      v=an-bn;
+    }
+    else if(s==='name') v=a.name.localeCompare(b.name,'ja');
+    else if(s==='loc')  v=a.loc.localeCompare(b.loc,'ja');
+    return v*d;
+  });
+}
+
+function setListSort(key){
+  if(listSort===key)listSortDir*=-1; else{listSort=key;listSortDir=1;}
+  document.querySelectorAll('.lm-sort-btn').forEach(b=>b.classList.remove('active'));
+  const btn=document.getElementById('ls-'+key);if(btn)btn.classList.add('active');
+  renderListModal();
+}
+
+function dlClass(daysLeft){
+  if(daysLeft==null)return '';
+  if(daysLeft<0)return 'lm-dl-over';
+  if(daysLeft<=7)return 'lm-dl-near';
+  return 'lm-dl-ok';
+}
+function dlLabel(daysLeft,deadline){
+  if(deadline==null||deadline==='')return '—';
+  const d=deadline;
+  if(daysLeft<0)return `${d}（${Math.abs(daysLeft)}日超過）`;
+  if(daysLeft===0)return `${d}（本日）`;
+  if(daysLeft<=7)return `${d}（残${daysLeft}日）`;
+  return d;
+}
+
+function renderListModal(){
+  const onlyExpired=document.getElementById('lm-hide-done')?.checked;
+  let rows=collectAllItems();
+  if(onlyExpired)rows=rows.filter(r=>r.daysLeft!=null&&r.daysLeft<0);
+  rows=sortRows(rows);
+  document.getElementById('lm-count').textContent=`${rows.length}件`;
+
+  // update sort button indicators on th
+  const colMap={pri:1,qty:3,dl:4,name:0,loc:5};
+
+  const tbody=rows.length===0
+    ?`<tr><td colspan="6" class="lm-empty">アイテムがありません</td></tr>`
+    :rows.map(r=>{
+      const dl=r.daysLeft;
+      const expired=dl!=null&&dl<0;
+      const priColor=r.priority?PRI_DOT_COLOR[r.priority]:'transparent';
+      return `<tr${expired?' class="expired"':''}>
+        <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${priColor};margin-right:6px;vertical-align:middle;flex-shrink:0"></span>${esc(r.name)}</td>
+        <td>${r.priority?`<span class="pri-badge pri-${r.priority}">${r.priority}</span>`:''}</td>
+        <td style="white-space:nowrap">${esc(r.qty||'—')}</td>
+        <td><span class="${dlClass(dl)}">${dlLabel(dl,r.deadline)}</span></td>
+        <td class="lm-loc">${esc(r.loc)}</td>
+        <td style="font-size:11px;color:var(--th);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.memo||'')}</td>
+      </tr>`;
+    }).join('');
+
+  const colKeys=['name','pri','qty','dl','loc','memo'];
+  const colLabels=['品名','重要度','数量','期限','場所','メモ'];
+  const thead=colLabels.map((lbl,i)=>{
+    const key=colKeys[i];
+    const isSorted=(key==='name'&&listSort==='name')||(key==='pri'&&listSort==='pri')||(key==='qty'&&listSort==='qty')||(key==='dl'&&listSort==='dl')||(key==='loc'&&listSort==='loc');
+    const cls=isSorted?(listSortDir===1?'sort-asc':'sort-desc'):'';
+    return `<th class="${cls}" onclick="setListSort('${key==='memo'?'name':key}')">${lbl}</th>`;
+  }).join('');
+
+  document.getElementById('list-body').innerHTML=`
+    <div class="lm-table-wrap">
+      <table class="lm-table">
+        <thead><tr>${thead}</tr></thead>
+        <tbody>${tbody}</tbody>
+      </table>
+    </div>`;
+}
+
+function openListModal(){
+  listSort='pri';listSortDir=1;
+  document.querySelectorAll('.lm-sort-btn').forEach(b=>b.classList.remove('active'));
+  const btn=document.getElementById('ls-pri');if(btn)btn.classList.add('active');
+  document.getElementById('lm-hide-done').checked=false;
+  document.getElementById('list-modal').classList.add('open');
+  renderListModal();
+}
+function closeListModal(){document.getElementById('list-modal').classList.remove('open');}
+function printListModal(){window.print();}
+
+/* ── PRINT ── */
+const A4_W=794,A4_H=1123,A4_PT=57;
+
+function buildPrintContent(dateStr){
+  const frag=document.createDocumentFragment();
+  const h=document.createElement('div');h.className='a4-doc-title';
+  h.innerHTML=`🗂 デスク引き出し管理表<span class="a4-doc-meta">${dateStr}</span>`;
+  frag.appendChild(h);
+  state.desks.forEach((desk,di)=>{
+    const b=document.createElement('div');b.className='a4-desk-block';
+    b.innerHTML=`
+      <div class="a4-desk-title">DESK ${di+1} — ${esc(desk.name)}</div>
+      <div class="a4-desk-inner">
+        ${buildUnitPrintHTML(desk,'left')}
+        ${buildCenterPrintHTML(desk)}
+        ${buildUnitPrintHTML(desk,'right')}
+      </div>`;
+    frag.appendChild(b);
+  });
+  const f=document.createElement('div');f.className='a4-footer';
+  f.textContent=`デスク引き出し管理システム ／ 出力日時：${dateStr}`;
+  frag.appendChild(f);
+  return frag;
+}
+
+function buildUnitPrintHTML(desk,unit){
+  const arr=desk.drawers[unit];
+  const title=unit==='left'?'◀ 左側':'右側 ▶';
+  const rows=arr.map((dr,i)=>{
+    const name=dr.name||`${unitLabel(unit)} 第${i+1}段`;
+    const items=dr.items.length===0
+      ?`<div class="a4-empty">（未登録）</div>`
+      :dr.items.map(it=>`<div class="a4-item-row">
+          ${it.priority?`<span style="font-size:8px;font-weight:700;color:${it.priority==='高'?'#b02820':it.priority==='中'?'#9a6010':'#2a7048'};flex-shrink:0">${it.priority}</span>`:''}
+          <span class="a4-item-name">${esc(it.name)}</span>
+          ${it.qty?`<span class="a4-item-qty">× ${esc(it.qty)}</span>`:''}
+          ${it.memo?`<span class="a4-item-memo">${esc(it.memo)}</span>`:''}
+        </div>`).join('');
+    return `<div class="a4-drw"><div class="a4-drw-hd"><span class="a4-drw-name">${esc(name)}</span></div>${items}</div>`;
+  }).join('');
+  return `<div class="a4-unit"><div class="a4-unit-title">${title}</div>${rows}</div>`;
+}
+
+function buildCenterPrintHTML(desk){
+  const slots=desk.centerSlots||[];
+  const inner=slots.map((sl,si)=>{
+    const slLabel=MOD_LABELS[sl.type]||'中央';
+    let content='';
+    if(sl.type==='memo'){
+      content=`<div class="a4-memo-text">${esc(sl.memo||'（メモなし）')}</div>`;
+    }else if(sl.type==='checklist'){
+      const items=sl.checklist||[];
+      content=items.length===0
+        ?`<div class="a4-empty">（未登録）</div>`
+        :items.map(it=>`<div class="a4-cl-item">
+            <span style="color:${it.done?'#a0906a':'#2a2018'}">${it.done?'☑':'☐'}</span>
+            <span style="${it.done?'text-decoration:line-through;color:#a0906a':''}">${esc(it.text)}</span>
+          </div>`).join('');
+    }else{
+      const items=sl.items||[];
+      content=items.length===0
+        ?`<div class="a4-empty">（未登録）</div>`
+        :items.map(it=>`<div class="a4-item-row">
+            ${it.priority?`<span style="font-size:8px;font-weight:700;color:${it.priority==='高'?'#b02820':it.priority==='中'?'#9a6010':'#2a7048'};flex-shrink:0">${it.priority}</span>`:''}
+            <span class="a4-item-name">${esc(it.name)}</span>
+            ${it.qty?`<span class="a4-item-qty">× ${esc(it.qty)}</span>`:''}
+            ${it.memo?`<span class="a4-item-memo">${esc(it.memo)}</span>`:''}
+          </div>`).join('');
+    }
+    return `<div class="a4-drw"><div class="a4-drw-hd"><span class="a4-drw-name">${esc(sl.name||slLabel)}</span></div>${content}</div>`;
+  }).join('');
+  return `<div class="a4-unit"><div class="a4-unit-title">中央</div>${inner}</div>`;
+}
+
+function openPrintModal(){
+  const bg=document.getElementById('print-body');
+  bg.innerHTML='<div style="color:#c8a870;font-size:13px;padding:60px;text-align:center;">レイアウト計算中…</div>';
+  document.getElementById('print-modal').classList.add('open');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>renderA4Preview()));
+}
+function renderA4Preview(){
+  const bg=document.getElementById('print-body');bg.innerHTML='';
+  const now=new Date();
+  const dateStr=`${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日  ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  const zoom=Math.min(1,(bg.clientWidth-56)/A4_W);
+  // measure
+  const probe=document.createElement('div');probe.className='a4-paper';
+  probe.style.cssText='position:fixed;left:-9999px;top:0;zoom:1;visibility:hidden;';
+  probe.appendChild(buildPrintContent(dateStr));
+  document.body.appendChild(probe);
+  const totalH=probe.scrollHeight;document.body.removeChild(probe);
+  const contentH=A4_H-A4_PT*2;
+  const pageCount=Math.max(1,Math.ceil((totalH-A4_PT*2)/contentH));
+  document.getElementById('pm-page-info').textContent=`${pageCount}ページ`;
+  const wrap=document.createElement('div');wrap.className='a4-wrap';
+  const paper=document.createElement('div');paper.className='a4-paper';paper.style.zoom=zoom;
+  paper.appendChild(buildPrintContent(dateStr));
+  wrap.appendChild(paper);bg.appendChild(wrap);
+  requestAnimationFrame(()=>{
+    const paperH=paper.scrollHeight;
+    for(let p=1;p*A4_H<paperH+A4_PT;p++){
+      const r=document.createElement('div');r.className='pg-break';
+      r.style.top=(p*A4_H-A4_PT)+'px';paper.appendChild(r);
+    }
+  });
+}
+function closePrintModal(){document.getElementById('print-modal').classList.remove('open');}
+
+/* ── INIT ── */
+document.getElementById('f-name').addEventListener('keydown',e=>{if(e.key==='Enter')addItem();});
+document.getElementById('f-qty').addEventListener('wheel',e=>{
+  e.preventDefault();
+  const el=e.currentTarget;
+  const m=el.value.match(/^(-?\d+(\.\d+)?)(.*)/);
+  const num=m?parseFloat(m[1]):0;
+  const unit=m?m[3]:'';
+  const delta=e.deltaY<0?1:-1;
+  const next=Math.max(0,num+delta);
+  el.value=(Number.isInteger(next)?next:next.toFixed(1))+unit;
+},{passive:false});
+load();
+renderAll();
+// set contenteditable textContent safely after DOM render
+requestAnimationFrame(postRenderMemos);
+</script>
+</body>
+</html>
